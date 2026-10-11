@@ -30,7 +30,7 @@ def locate(start: Path) -> tuple[Path, Path]:
     for ancestor in start.parents:
         if is_archive_root(ancestor):
             relative = start.relative_to(ancestor)
-            if relative.parts[0] in ("tracks", "sessions", "artifacts", "templates"):
+            if relative.parts[0] in ("tracks", "sessions", "artifacts", "projects", "templates"):
                 return ancestor.parent, ancestor
     return start, start / "learning"
 

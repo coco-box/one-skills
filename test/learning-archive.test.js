@@ -114,3 +114,26 @@ test("跳过越界符号链接，并去重同一学习目录的别名", { skip: 
   assert.equal(report.warnings.length, 1);
   assert.deepEqual(await snapshot(root), before);
 });
+
+test("从独立教学项目恢复学习根目录，兼容旧单主题和新 track", async (t) => {
+  const root = await workspace(t, {
+    "learning/PROGRESS.md": "# 旧主题进度\n",
+    "learning/projects/demo/app/main.py": "# 项目源码示范\n",
+    "learning/tracks/topic/PROGRESS.md": "# 新主题进度\n",
+    "learning/tracks/topic/projects/service/src/main.py": "# 服务入口示范\n",
+    "learning/tracks/topic/sessions/2026-10-12-004-project.md": "# 项目实践\n",
+  });
+  const before = await snapshot(root);
+  const report = inspect(root);
+  for (const relative of [
+    "learning/projects/demo/app",
+    "learning/tracks/topic/projects/service/src",
+  ]) {
+    const fromProject = inspect(join(root, relative));
+    assert.equal(fromProject.workspace, report.workspace);
+    assert.equal(fromProject.index, report.index);
+    assert.deepEqual(fromProject.candidates, report.candidates);
+  }
+  assert.equal(report.candidates.find(({ directory }) => directory.endsWith("topic")).next_session_number, 5);
+  assert.deepEqual(await snapshot(root), before);
+});
