@@ -153,7 +153,7 @@ learning/
 - `<topic-slug>` 描述知识点或学习单元，例如 `001-functions-and-rate-of-change`。
 - 同一知识单元的讲义、练习、答卷、批改与复测放在同一目录，不按文件类型分散到不同位置；独立教学项目按下节组织。
 - 单元内优先使用稳定角色名：`lesson.md`、`quiz.md`、`quiz-response.md`、`quiz-review.md`、`homework.md`、`review.md`。按需增加 `lesson.html`、`quiz-answer.md`、`retest.md`、`retest-response.md`、`retest-review.md` 或实际成果文件。
-- 测评中的 `quiz.md` 只放题目，参考答案和评分依据需要提前落盘时放 `quiz-answer.md`；作答前不向用户展示答案文件或含答案的评阅。用户明确要求完整自学包或作答后合并归档时，可用 `quiz-review.md` 汇总，不为形式拆空文件。
+- 测评中的 `quiz.md` 只放题目，参考答案和评分依据需要提前落盘时放 `quiz-answer.md`；作答前不向用户展示答案文件或含答案的评阅。用户明确要求完整自学包或作答后合并归档时，可用 `quiz-review.md` 汇总，不为形式拆空文件。独立存放的 `quiz-answer.md`、`quiz-review.md` 与 `retest-review.md` 须逐题原样保留完整题干、背景条件与各子问，保证单文件自包含可读。
 - HTML 的答卷、导出结果或自报分数记录其来源与日期；没有实际观察或提交的浏览器行为不能写成已完成。
 - 同一角色确有多份时追加三位序号，例如 `quiz-001.md`、`quiz-review-001.md`；不要使用含义不明的 `final-v2.md`。
 
