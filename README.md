@@ -1,15 +1,37 @@
 # one-skills
 
-个人维护、可分享的 Agent Skills 集合。一个 npm CLI 将同一份 skill 安装到 Codex、Cursor 和 Claude Code，支持项目级与用户级安装、按需选择、更新、卸载和预览。
+个人维护、可分享的 Agent Skills 集合。可用 npm CLI 在项目内独立安装技能，也可以在本机安装一份，让 Codex、Antigravity、WorkBuddy 等客户端通过软链接共用。
 
 ## 安装
 
-无需全局安装 CLI，推荐始终使用 npm 上的最新版本：
+无需全局安装 CLI。使用 `@latest` 可以直接运行 npm 上的最新版本。
 
 ```bash
 # 查看当前提供的 skill
 pnpm dlx @coco-box/one-skills@latest list
+
+# 查看安装目标及项目级、用户级目录
+pnpm dlx @coco-box/one-skills@latest agents
 ```
+
+### 多个客户端共用一份技能
+
+以 `learning-coach` 为例，先把实体安装到 `~/.agents/skills/learning-coach/`，再给需要兼容入口的客户端建立软链接。
+
+```bash
+pnpm dlx @coco-box/one-skills@latest install learning-coach --agent agents --global
+pnpm dlx @coco-box/one-skills@latest link learning-coach --agent codex,antigravity,workbuddy --global
+
+# 可选，在当前项目给指定客户端建立入口
+pnpm dlx @coco-box/one-skills@latest link learning-coach --agent cursor,claude
+
+# 日后只需更新一次
+pnpm dlx @coco-box/one-skills@latest update learning-coach --agent agents --global
+```
+
+已有独立安装时，先备份自定义内容，用 `link ... --force --dry-run` 预览替换范围，再去掉 `--dry-run` 执行。只有 one-skills 托管且调用策略兼容的副本才能用 `link --force` 转换。未托管目录、指向其他位置的链接和断链需要先手动核对。WorkBuddy 已有的 `_user_meta.json` 会保留在原目录中。
+
+部分客户端会自动发现 `~/.agents/skills/` 中的技能，即使不创建专用链接，也可能在更多项目或客户端中看到它们。只为需要的入口建链接。项目链接依赖本机的共享目录，团队仓库如需克隆后直接使用，请选择项目级独立安装。Windows 需要具备创建符号链接的权限。
 
 ### 安装单个 skill
 
@@ -21,7 +43,7 @@ pnpm dlx @coco-box/one-skills@latest install learning-coach --agent codex
 pnpm dlx @coco-box/one-skills@latest install generate-design-md --agent codex
 ```
 
-将 `codex` 换成 `cursor` 或 `claude`，即可安装到对应客户端的当前项目目录。
+默认安装到当前项目。将 `codex` 换成下表中支持项目级目录的目标即可切换客户端。
 
 ### 安装多个或全部 skill
 
@@ -38,25 +60,40 @@ pnpm dlx @coco-box/one-skills@latest install --agent all
 pnpm dlx @coco-box/one-skills@latest install --agent codex,cursor,claude --global
 ```
 
-使用 npm 时，可以把 `pnpm dlx` 换成 `npx`：
+使用 npm 时，可以把 `pnpm dlx` 换成 `npx`。
 
 ```bash
 npx @coco-box/one-skills@latest list
 ```
 
-安装目标：
+### 安装目标
 
-| 客户端      | 项目级            | 用户级              |
-| ----------- | ----------------- | ------------------- |
-| Codex       | `.codex/skills/`  | `~/.codex/skills/`  |
-| Cursor      | `.cursor/skills/` | `~/.cursor/skills/` |
-| Claude Code | `.claude/skills/` | `~/.claude/skills/` |
+`--agent` 接受单个名称或逗号分隔的组合，不区分大小写。为保持旧脚本的操作范围，`--agent all` 仍仅选择 `codex,cursor,claude`。其余目标按需点名。
 
-项目级目录适合随项目提交并与团队共享；用户级目录适合跨项目使用。安装器复制完整 skill 包，并写入 `.one-skills.json` 记录来源版本。
+| 目标 | 别名 | 当前项目 | 用户级（`--global`） |
+| --- | --- | --- | --- |
+| `agents`（共享目录） | — | `.agents/skills/` | `~/.agents/skills/` |
+| `codex` | — | `.codex/skills/` | `~/.codex/skills/` |
+| `cursor` | — | `.cursor/skills/` | `~/.cursor/skills/` |
+| `claude` | `claude-code` | `.claude/skills/` | `~/.claude/skills/` |
+| `antigravity` | `google-antigravity` | `.agents/skills/` | `~/.gemini/config/skills/` |
+| `workbuddy` | `workbody` | `.codebuddy/skills/` | `~/.workbuddy/skills/` |
+| `workbuddy-ai`（旧版） | — | 仅用户级 | `~/.workbuddy-ai/skills/` |
+| `codebuddy` | — | `.codebuddy/skills/` | `~/.codebuddy/skills/` |
+| `gemini` | `gemini-cli` | `.gemini/skills/` | `~/.gemini/skills/` |
+| `copilot` | `github-copilot` | `.github/skills/` | `~/.copilot/skills/` |
+| `opencode` | — | `.opencode/skills/` | `~/.config/opencode/skills/` |
+| `trae` | — | `.trae/skills/` | `~/.trae/skills/` |
+| `dsh` | `deepseek-harness` | `.dsh/skills/` | `~/.dsh/skills/` |
+| `openclaw` | — | `skills/` | `~/.openclaw/skills/` |
+| `lingma` | — | `.lingma/skills/` | `~/.lingma/skills/` |
+| `zcode` | — | `.zcode/skills/` | `~/.zcode/skills/` |
+
+`install` 会复制完整技能，并在 `.one-skills.json` 记录来源版本。表中同一路径指向同一安装位置，例如 WorkBuddy 和 CodeBuddy 共用项目级目录。对其中一个入口的操作也会影响读取该位置的其他客户端。
 
 ## 使用
 
-安装后不需要执行额外命令。Codex、Cursor 或 Claude Code 会读取对应目录中的 `SKILL.md`，并在请求匹配时自动使用 skill；也可以在提示中直接点名 skill。
+客户端通过 `SKILL.md` 识别技能。能否自动触发、如何显式点名以及是否需要工作区信任，由各客户端的配置和技能的调用策略决定。
 
 ### `learning-coach`
 
@@ -114,7 +151,7 @@ learning/
 
 单文件小示范可留在课程目录；需要多模块、依赖或服务运行的教学项目单独放在 `projects/<project-slug>/`，源码、测试及运行环境由项目管理，课程与项目通过链接关联。已有独立 `labs/` 目录可以继续使用。
 
-修改本地仓库后，如需立即使用本地版本，可从仓库根目录安装到对应客户端。以下示例选择全部支持的客户端；也可将 `all` 换为 `codex`、`cursor`、`claude` 或逗号分隔的组合：
+修改本地仓库后，如需立即使用本地版本，可从仓库根目录安装到对应客户端。以下示例选择 Codex、Cursor 和 Claude Code，也可将 `all` 换为其他目标或逗号分隔的组合。
 
 ```bash
 node bin/one-skills.js install learning-coach --agent all --global
@@ -148,7 +185,7 @@ node bin/one-skills.js update learning-coach --agent all --global
 ## 更新与卸载
 
 ```bash
-# 更新当前项目 Codex 中的一个 skill
+# 更新当前项目中独立安装的 Codex 技能
 pnpm dlx @coco-box/one-skills@latest update learning-coach --agent codex
 
 # 更新当前项目三个客户端中的全部 skill
@@ -159,20 +196,32 @@ pnpm dlx @coco-box/one-skills@latest update --agent codex,cursor,claude --global
 
 # 卸载指定 skill
 pnpm dlx @coco-box/one-skills@latest uninstall generate-design-md --agent cursor
+
+# 移除当前项目的 Claude Code 链接，保留共享实体
+pnpm dlx @coco-box/one-skills@latest uninstall learning-coach --agent claude
 ```
+
+更新用户级链接时，CLI 会更新共享实体，所有链接同步生效。更新项目级链接时，CLI 会提示显式运行 `update learning-coach --agent agents --global`，避免项目命令改写用户级文件。
+
+更新会保留本地的 `agents/openai.yaml` 和 WorkBuddy 导入信息。若 `SKILL.md` 的显式或隐式调用配置与新版本冲突，CLI 会停止并提示核对。已安装的内容与原始校验值不一致时，更新会在安装目录旁保留 `.one-skills-backup-*` 备份。使用 `link --force` 转换副本之前，请自行备份修改过的正文。
+
+卸载链接只移除入口。若要删除共享实体，先在相关项目及客户端移除依赖它的入口，避免遗留断链，再执行 `uninstall learning-coach --agent agents --global --force`。
 
 ## CLI
 
 ```text
 one-skills list
-one-skills install [skill...] --agent <codex,cursor,claude|all> [--global] [--dry-run] [--force]
-one-skills update [skill...] --agent <...> [--global] [--dry-run]
-one-skills uninstall [skill...] --agent <...> [--global] [--dry-run]
+one-skills agents
+one-skills install [skill...] --agent <目标> [--global] [--dry-run] [--force]
+one-skills link [skill...] --agent <目标> [--global] [--dry-run] [--force]
+one-skills update [skill...] --agent <目标> [--global] [--dry-run]
+one-skills uninstall [skill...] --agent <目标> [--global] [--dry-run] [--force]
 ```
 
 - 未给 skill 名时处理全部 skill。
 - `--dry-run` 只展示将发生的文件变更。
-- `install` 遇到同名目录会停止，避免覆盖用户文件；使用 `update` 或明确传入 `--force`。
+- `install` 遇到同名目录时默认停止，已有托管安装请用 `update`。
+- `link` 需要先用 one-skills 在用户级 `agents` 目录安装对应技能。
 - `update` 用当前 npm 包内版本替换目标 skill，只覆盖带 one-skills 安装标记的目录。要先获取最新版，可使用 `pnpm dlx @coco-box/one-skills@latest update ...`。
 
 ## 仓库结构
@@ -190,6 +239,9 @@ skills/                    # 唯一事实来源：每个子目录是一个独立
     references/
     scripts/
 bin/one-skills.js          # 无运行时依赖的跨平台 CLI
+bin/agents.js              # 安装目录和客户端别名
+bin/installations.js       # 安装计划、共享链接和客户端入口
+bin/management.js          # 托管标记、策略检查和目录替换
 skills.json                # 对外 skill 清单
 scripts/validate-skills.js # 静态校验
 test/                      # CLI 集成测试

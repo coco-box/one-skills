@@ -1,7 +1,7 @@
 {
   "name": "@coco-box/one-skills",
   "version": "0.2.1",
-  "description": "跨 Codex、Cursor 和 Claude Code 安装与维护个人 Agent Skills",
+  "description": "跨 Codex、Cursor、Claude Code、Antigravity、WorkBuddy 等客户端安装、软链接共享与更新 Agent Skills",
   "type": "module",
   "bin": {
     "one-skills": "./bin/one-skills.js",
@@ -35,6 +35,14 @@
     "codex",
     "cursor",
     "claude-code",
+    "antigravity",
+    "workbuddy",
+    "codebuddy",
+    "gemini-cli",
+    "github-copilot",
+    "opencode",
+    "openclaw",
+    "deepseek-harness",
     "ai-agent"
   ],
   "license": "MIT",
