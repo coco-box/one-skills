@@ -1,6 +1,6 @@
 {
   "name": "@coco-box/one-skills",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "跨 Codex、Cursor、Claude Code、Antigravity、WorkBuddy 等客户端安装、软链接共享与更新 Agent Skills",
   "type": "module",
   "bin": {
